@@ -1,0 +1,6 @@
+Reconhecimento de imagens no aparelho
+- visao.onnx: codificador de imagem do TinyCLIP ViT-8M/16 (wkcn/TinyCLIP, licença MIT), convertido para ONNX de 8 bits.
+- ort.wasm.min.mjs, ort-wasm-simd-threaded.*: ONNX Runtime Web 1.31.1 (Microsoft Corporation, licença MIT).
+- vetores.json: assinaturas numéricas das fotos do guia; não contém as fotos.
+
+Voz das narrações (pasta voz): gerada por computador com o Supertonic 3, da Supertone. Modelo sob licença OpenRAIL-M; código sob licença MIT.
