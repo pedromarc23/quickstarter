@@ -1,5 +1,5 @@
 /* guarda o guia no celular para abrir sem internet */
-const V = 'guia-5a5ee84a06', BASE = ['./', 'app-5a5ee84a06.bin', 'icone.png'];
+const V = 'guia-d183f15455', BASE = ['./', 'app-d183f15455.bin', 'icone.png'];
 self.addEventListener('install', e => e.waitUntil(caches.open(V).then(c => c.addAll(BASE)).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('guia-') && k !== V).map(k => caches.delete(k)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', e => {
