@@ -20,7 +20,7 @@ input,button{font:inherit;height:52px;border:0;border-radius:16px;padding:0 16px
 <form id="f" hidden><input id="k" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Cole aqui o link completo" aria-label="Link completo"><button>Abrir</button></form>
 <script>
 (() => {
-  const V = 'c820504692', $ = i => document.getElementById(i), diz = t => { $('m').textContent = t; };
+  const V = '4e31800101', $ = i => document.getElementById(i), diz = t => { $('m').textContent = t; };
   const lerK = t => { const m = String(t).match(/(?:#k=|^)([\w-]{43})(?:&g=([\w-]+))?(?:&t=([\w-]{20}(?:\.[\w-]{6,16})?))?(?:&s=(\d{4}))?$/); try { if (m && m[4]) sessionStorage.setItem('guia-s', m[4]); } catch {} return m ? m.slice(1, 4) : []; };
   /* g: endereço da central do grupo, que vem no convite; t: o grupo da viagem e, depois de entrar, quem é este celular */
   const guarda = (k, g, t) => { try { localStorage.setItem('guia-k', k); if (g) { const c = JSON.parse(atob(g.replace(/-/g, '+').replace(/_/g, '/'))); if (c && typeof c === 'object' && (!c.u || /^https:\/\//.test(c.u))) { localStorage.setItem('guia-g', g); localStorage.setItem('guia-central', JSON.stringify(c)); } } else g = localStorage.getItem('guia-g'); const a = JSON.parse(localStorage.getItem('guia-t') || '""'); if (a && (!t || a.split('.')[0] === t)) t = a; } catch {} const h = '#k=' + k + (g ? '&g=' + g : '') + (t ? '&t=' + t : ''); if (location.hash !== h) history.replaceState(null, '', h); };
