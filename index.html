@@ -20,25 +20,25 @@ input,button{font:inherit;height:52px;border:0;border-radius:16px;padding:0 16px
 <form id="f" hidden><input id="k" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Cole aqui o link completo" aria-label="Link completo"><button>Abrir</button></form>
 <script>
 (() => {
-  const V = '66fc8d04bc', $ = i => document.getElementById(i), diz = t => { $('m').textContent = t; };
-  const lerK = t => { const m = String(t).match(/(?:#k=|^)([\w-]{43})(?:&g=([\w-]+))?(?:&s=(\d{4}))?$/); try { if (m && m[3]) sessionStorage.setItem('guia-s', m[3]); } catch {} return m ? m.slice(1, 3) : []; };
-  /* g: endereço da central do grupo, que vem no convite */
-  const guarda = (k, g) => { try { localStorage.setItem('guia-k', k); if (g) { const c = JSON.parse(atob(g.replace(/-/g, '+').replace(/_/g, '/'))); if (c && typeof c === 'object' && (!c.u || /^https:\/\//.test(c.u))) { localStorage.setItem('guia-g', g); localStorage.setItem('guia-central', JSON.stringify(c)); } } else g = localStorage.getItem('guia-g'); } catch {} const h = '#k=' + k + (g ? '&g=' + g : ''); if (location.hash !== h) history.replaceState(null, '', h); };
+  const V = '141575936c', $ = i => document.getElementById(i), diz = t => { $('m').textContent = t; };
+  const lerK = t => { const m = String(t).match(/(?:#k=|^)([\w-]{43})(?:&g=([\w-]+))?(?:&t=([\w-]{20}(?:\.[\w-]{6,16})?))?(?:&s=(\d{4}))?$/); try { if (m && m[4]) sessionStorage.setItem('guia-s', m[4]); } catch {} return m ? m.slice(1, 4) : []; };
+  /* g: endereço da central do grupo, que vem no convite; t: o grupo da viagem e, depois de entrar, quem é este celular */
+  const guarda = (k, g, t) => { try { localStorage.setItem('guia-k', k); if (g) { const c = JSON.parse(atob(g.replace(/-/g, '+').replace(/_/g, '/'))); if (c && typeof c === 'object' && (!c.u || /^https:\/\//.test(c.u))) { localStorage.setItem('guia-g', g); localStorage.setItem('guia-central', JSON.stringify(c)); } } else g = localStorage.getItem('guia-g'); const a = JSON.parse(localStorage.getItem('guia-t') || '""'); if (a && (!t || a.split('.')[0] === t)) t = a; } catch {} const h = '#k=' + k + (g ? '&g=' + g : '') + (t ? '&t=' + t : ''); if (location.hash !== h) history.replaceState(null, '', h); };
   const pede = t => { diz(t); $('f').hidden = false; };
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
-  async function abre(k, g) {
+  async function abre(k, g, t) {
     try {
       diz('Abrindo o seu guia'); $('f').hidden = true;
       const chave = await crypto.subtle.importKey('raw', Uint8Array.from(atob(k.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0)), 'AES-GCM', false, ['decrypt']);
       const r = await fetch('app-' + V + '.bin'); if (!r.ok) throw 0; const b = await r.arrayBuffer(); let claro;
       try { claro = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b.slice(0, 12) }, chave, b.slice(12)); } catch { try { localStorage.removeItem('guia-k'); } catch {} return pede('Esta chave não abre o guia. Cole o link completo que você recebeu.'); }
       const html = await new Response(new Blob([claro]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
-      guarda(k, g); document.open(); document.write(html); document.close();
+      guarda(k, g, t); document.open(); document.write(html); document.close();
     } catch { pede(navigator.onLine === false ? 'Sem internet. Conecte uma vez para o guia ficar guardado no celular.' : 'Não consegui abrir agora. Recarregue a página.'); $('f').hidden = true; }
   }
-  $('f').addEventListener('submit', e => { e.preventDefault(); const [k, g] = lerK($('k').value.trim()); k ? abre(k, g) : diz('Esse link está incompleto. Ele termina com #k= e uma sequência de letras e números.'); });
-  let [k, g] = lerK(location.hash); if (!k) try { [k] = lerK(localStorage.getItem('guia-k')); } catch {}
-  k ? abre(k, g) : pede('Este guia é particular. Cole o link completo para abrir.');
+  $('f').addEventListener('submit', e => { e.preventDefault(); const [k, g, t] = lerK($('k').value.trim()); k ? abre(k, g, t) : diz('Esse link está incompleto. Ele termina com #k= e uma sequência de letras e números.'); });
+  let [k, g, t] = lerK(location.hash); if (!k) try { [k] = lerK(localStorage.getItem('guia-k')); } catch {}
+  k ? abre(k, g, t) : pede('Este guia é particular. Cole o link completo para abrir.');
 })();
 </script>
 </body>
