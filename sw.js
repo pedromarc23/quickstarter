@@ -1,5 +1,5 @@
-/* guarda o guia no celular para abrir sem internet */
-const V = 'guia-ef14176166', BASE = ['./', 'app-ef14176166.bin', 'icone.png'];
+/* © 2027 O titular deste repositório. Todos os direitos reservados. Obra protegida pelas Leis 9.609/1998 e 9.610/1998. É proibido copiar, distribuir, descompilar, criar obra derivada ou usar este código, estes textos e estas telas em sistemas de inteligência artificial, inclusive para treino, sem autorização escrita do autor. */
+const V = 'guia-3f97b0fc96', BASE = ['./', 'icone.png'];
 self.addEventListener('install', e => e.waitUntil(caches.open(V).then(c => c.addAll(BASE)).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('guia-') && k !== V).map(k => caches.delete(k)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', e => {
@@ -11,7 +11,6 @@ self.addEventListener('fetch', e => {
   e.respondWith(caches.match(e.request, { ignoreSearch: true }).then(r => r || fetch(e.request)));
 });
 
-/* avisos do grupo: chegam cifrados do servidor do grupo e só abrem com a chave guardada neste celular */
 const deB64 = t => Uint8Array.from(atob(t.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
 self.addEventListener('push', e => e.waitUntil((async () => {
   let m = { t: 'Grupo da viagem', b: 'Há novidade no grupo.' };
