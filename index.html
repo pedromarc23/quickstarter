@@ -20,8 +20,9 @@ input,button{font:inherit;height:52px;border:0;border-radius:16px;padding:0 16px
 <form id="f" hidden><input id="k" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Cole aqui o link completo" aria-label="Link completo"><button>Abrir</button></form>
 <script>
 (() => {
-  const V = '4e31800101', $ = i => document.getElementById(i), diz = t => { $('m').textContent = t; };
-  const lerK = t => { const m = String(t).match(/(?:#k=|^)([\w-]{43})(?:&g=([\w-]+))?(?:&t=([\w-]{20}(?:\.[\w-]{6,16})?))?(?:&s=(\d{4}))?$/); try { if (m && m[4]) sessionStorage.setItem('guia-s', m[4]); } catch {} return m ? m.slice(1, 4) : []; };
+  const V = 'ef14176166', $ = i => document.getElementById(i), diz = t => { $('m').textContent = t; };
+  /* p: as escolhas de privacidade, só como sim e não. Só o ícone da Tela de Início as aceita: link encaminhado não leva permissão de ninguém */
+  const lerK = t => { t = String(t); const p = t.match(/&p=([\d.]{5,60})/); if (p) { t = t.replace(/&p=[\d.]+/, ''); try { if (navigator.standalone === true && !localStorage.getItem('guia-priv')) localStorage.setItem('guia-pvic', p[1]); } catch {} } const m = t.match(/(?:#k=|^)([\w-]{43})(?:&g=([\w-]+))?(?:&t=([\w-]{20}(?:\.[\w-]{6,16})?))?(?:&s=(\d{4}))?$/); try { if (m && m[4]) sessionStorage.setItem('guia-s', m[4]); } catch {} return m ? m.slice(1, 4) : []; };
   /* g: endereço da central do grupo, que vem no convite; t: o grupo da viagem e, depois de entrar, quem é este celular */
   const guarda = (k, g, t) => { try { localStorage.setItem('guia-k', k); if (g) { const c = JSON.parse(atob(g.replace(/-/g, '+').replace(/_/g, '/'))); if (c && typeof c === 'object' && (!c.u || /^https:\/\//.test(c.u))) { localStorage.setItem('guia-g', g); localStorage.setItem('guia-central', JSON.stringify(c)); } } else g = localStorage.getItem('guia-g'); const a = JSON.parse(localStorage.getItem('guia-t') || '""'); if (a && (!t || a.split('.')[0] === t)) t = a; } catch {} const h = '#k=' + k + (g ? '&g=' + g : '') + (t ? '&t=' + t : ''); if (location.hash !== h) history.replaceState(null, '', h); };
   const pede = t => { diz(t); $('f').hidden = false; };
@@ -33,7 +34,7 @@ input,button{font:inherit;height:52px;border:0;border-radius:16px;padding:0 16px
       const r = await fetch('app-' + V + '.bin'); if (!r.ok) throw 0; const b = await r.arrayBuffer(); let claro;
       try { claro = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b.slice(0, 12) }, chave, b.slice(12)); } catch { try { localStorage.removeItem('guia-k'); } catch {} return pede('Esta chave não abre o guia. Cole o link completo que você recebeu.'); }
       const html = await new Response(new Blob([claro]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
-      guarda(k, g, t); document.open(); document.write(html); document.close();
+      guarda(k, g, t); try { sessionStorage.setItem('guia-v', V); } catch {} document.open(); document.write(html); document.close();
     } catch { pede(navigator.onLine === false ? 'Sem internet. Conecte uma vez para o guia ficar guardado no celular.' : 'Não consegui abrir agora. Recarregue a página.'); $('f').hidden = true; }
   }
   $('f').addEventListener('submit', e => { e.preventDefault(); const [k, g, t] = lerK($('k').value.trim()); k ? abre(k, g, t) : diz('Esse link está incompleto. Ele termina com #k= e uma sequência de letras e números.'); });
